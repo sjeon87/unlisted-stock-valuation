@@ -1,12 +1,6 @@
 {
-  // Static-assets-only Worker. Cloudflare serves the files without Worker code.
+  // Cloudflare Pages project. The site files are in ./public.
   "name": "unlisted-stock-valuation",
   "compatibility_date": "2026-11-01",
-  "workers_dev": true,
-  "preview_urls": false,
-  "assets": {
-    "directory": "./",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "single-page-application"
-  }
+  "pages_build_output_dir": "./public"
 }

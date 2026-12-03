@@ -3,11 +3,11 @@
 「상속세 및 증여세법」 보충적 평가방법으로 비상장주식의 1주당 가치와 총 평가액을 계산하는 정적 웹페이지입니다.
 서버, 빌드, 외부 라이브러리가 필요 없습니다.
 
-**바로 사용:** https://unlisted-stock-valuation.sethjeon.workers.dev
+**바로 사용:** https://unlisted-stock-valuation.pages.dev
 
 ## 사용법
 
-1. `index.html`을 브라우저로 엽니다. (또는 폴더 전체를 GitHub Pages, Netlify 등 정적 호스팅에 올립니다.)
+1. `public/index.html`을 브라우저로 엽니다. (또는 `public/` 폴더를 정적 호스팅에 올립니다.)
 2. 각 항목을 입력합니다. 항목 옆 `i` 버튼에 마우스를 올리거나 누르면 **의미 · 찾는 방법 · 출처(근거 법령, 조회 사이트)**가 나옵니다.
 3. 오른쪽 결과 패널과 아래 "계산 과정 상세"에 결과가 바로 계산됩니다.
 4. 입력값은 브라우저 `localStorage`에 자동 저장됩니다. "인쇄 / PDF 저장"으로 결과를 보관할 수 있습니다.
@@ -29,19 +29,20 @@
 
 ## 파일
 
-- `index.html` — 화면 구조
-- `style.css` — 스타일 (반응형, 인쇄용 포함)
-- `app.js` — 계산 로직, 툴팁 내용(`TIPS`), 저장 기능
+- `public/index.html` — 화면 구조
+- `public/style.css` — 스타일 (반응형, 인쇄용 포함)
+- `public/app.js` — 계산 로직, 툴팁 내용(`TIPS`), 저장 기능
+- `wrangler.jsonc` — Cloudflare Pages 설정 (`pages_build_output_dir: ./public`)
 
-툴팁 문구나 법령 링크를 고치려면 `app.js`의 `TIPS`와 `SRC` 객체를 수정합니다.
+툴팁 문구나 법령 링크를 고치려면 `public/app.js`의 `TIPS`와 `SRC` 객체를 수정합니다.
 
-## 배포 (Cloudflare Workers)
+## 배포 (Cloudflare Pages)
 
-정적 에셋 전용 Worker로 배포합니다. 설정은 `wrangler.jsonc`, 업로드 제외 목록은 `.assetsignore`에 있습니다.
+`public/` 폴더를 Cloudflare Pages 프로젝트 `unlisted-stock-valuation`에 직접 업로드합니다.
 
 ```sh
 npx wrangler login   # 처음 한 번
-npx wrangler deploy
+npx wrangler pages deploy --branch main
 ```
 
 ## 주의
