@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>비상장주식 가치평가 계산기 (상증법 보충적 평가방법)</title>
+  <meta name="description" content="상속세 및 증여세법 보충적 평가방법에 따라 비상장주식의 1주당 가치와 총 평가액을 계산합니다." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>비상장주식 가치평가 계산기</h1>
+      <p class="lead">
+        「상속세 및 증여세법」 보충적 평가방법(시행령 제54조~제56조, 제59조, 법 제63조)에 따라
+        1주당 가치와 총 평가액을 자동으로 계산합니다.
+        각 항목 옆 <span class="info-sample" aria-hidden="true">i</span> 에 마우스를 올리거나 누르면
+        <b>의미 · 찾는 방법 · 출처(근거)</b>를 볼 수 있습니다.
+      </p>
+      <div class="toolbar">
+        <button type="button" id="btnExample" class="btn">예시값 채우기</button>
+        <button type="button" id="btnReset" class="btn btn-ghost">모두 지우기</button>
+        <button type="button" id="btnPrint" class="btn btn-ghost">인쇄 / PDF 저장</button>
+        <span class="save-hint">입력값은 이 브라우저에 자동 저장됩니다.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="form" autocomplete="off" novalidate>
+
+      <!-- 1. Basic data -->
+      <section class="card">
+        <h2><span class="step-no">1</span>기본 정보</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="companyName">법인명 <button type="button" class="info" data-tip="companyName" aria-label="법인명 도움말">i</button></label>
+            <input id="companyName" type="text" placeholder="(주)예시" />
+          </div>
+          <div class="field">
+            <label for="valuationDate">평가기준일 <button type="button" class="info" data-tip="valuationDate" aria-label="평가기준일 도움말">i</button></label>
+            <input id="valuationDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="sharesOutstanding">발행주식총수 <em class="req">필수</em> <button type="button" class="info" data-tip="sharesOutstanding" aria-label="발행주식총수 도움말">i</button></label>
+            <div class="input-wrap"><input id="sharesOutstanding" class="num" inputmode="numeric" placeholder="0" /><span class="unit">주</span></div>
+          </div>
+          <div class="field">
+            <label for="sharesHeld">평가대상 주식수 <button type="button" class="info" data-tip="sharesHeld" aria-label="평가대상 주식수 도움말">i</button></label>
+            <div class="input-wrap"><input id="sharesHeld" class="num" inputmode="numeric" placeholder="0" /><span class="unit">주</span></div>
+          </div>
+          <div class="field span-2">
+            <label for="marketPrice">시가 (1주당, 선택) <button type="button" class="info" data-tip="marketPrice" aria-label="시가 도움말">i</button></label>
+            <div class="input-wrap"><input id="marketPrice" class="num" inputmode="numeric" placeholder="비워 두면 보충적 평가방법 적용" /><span class="unit">원</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Company type -->
+      <section class="card">
+        <h2><span class="step-no">2</span>법인 유형 판정</h2>
+        <p class="hint">부동산·주식 보유 비율과 특수 사유로 가중치(3:2, 2:3) 또는 순자산가치 단독평가 여부를 정합니다.</p>
+        <div class="grid">
+          <div class="field">
+            <label for="totalAssets">자산총액 (판정용) <button type="button" class="info" data-tip="totalAssets" aria-label="자산총액 도움말">i</button></label>
+            <div class="input-wrap"><input id="totalAssets" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label for="realEstateAssets">부동산 등 가액 <button type="button" class="info" data-tip="realEstateAssets" aria-label="부동산 등 가액 도움말">i</button></label>
+            <div class="input-wrap"><input id="realEstateAssets" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label for="stockAssets">보유 주식등 가액 <button type="button" class="info" data-tip="stockAssets" aria-label="보유 주식등 가액 도움말">i</button></label>
+            <div class="input-wrap"><input id="stockAssets" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label>판정 비율</label>
+            <div class="ratio-box" id="ratioBox">—</div>
+          </div>
+        </div>
+
+        <fieldset class="checks">
+          <legend>순자산가치로만 평가하는 사유 <button type="button" class="info" data-tip="navOnlyReasons" aria-label="순자산가치 단독평가 사유 도움말">i</button></legend>
+          <label class="check"><input type="checkbox" id="flagLiquidation" /> 청산절차 진행 중 또는 사업 계속이 곤란한 법인 <button type="button" class="info" data-tip="flagLiquidation" aria-label="도움말">i</button></label>
+          <label class="check"><input type="checkbox" id="flagStartup" /> 사업개시 전 또는 사업개시 후 3년 미만 법인 <button type="button" class="info" data-tip="flagStartup" aria-label="도움말">i</button></label>
+          <label class="check"><input type="checkbox" id="flagSuspended" /> 휴업·폐업 중인 법인 <button type="button" class="info" data-tip="flagSuspended" aria-label="도움말">i</button></label>
+          <label class="check"><input type="checkbox" id="flagLifespan" /> 정관상 잔여 존속기한이 3년 이내인 법인 <button type="button" class="info" data-tip="flagLifespan" aria-label="도움말">i</button></label>
+        </fieldset>
+
+        <div class="grid">
+          <div class="field span-2">
+            <label for="typeOverride">법인 유형 (직접 지정) <button type="button" class="info" data-tip="typeOverride" aria-label="법인 유형 도움말">i</button></label>
+            <select id="typeOverride">
+              <option value="auto">자동 판정 (권장)</option>
+              <option value="general">일반법인 — 순손익가치 3 : 순자산가치 2</option>
+              <option value="realestate">부동산과다보유법인 — 순손익가치 2 : 순자산가치 3</option>
+              <option value="navonly">순자산가치로만 평가</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Net profit value -->
+      <section class="card">
+        <h2><span class="step-no">3</span>순손익가치 <small>(최근 3개 사업연도)</small></h2>
+        <p class="hint">결손(손실)은 앞에 <b>-</b> 를 붙여 음수로 입력합니다. 금액 단위는 원입니다.</p>
+        <div class="table-wrap">
+          <table class="year-table">
+            <thead>
+              <tr>
+                <th scope="col">항목</th>
+                <th scope="col"><span class="yr-label" data-offset="1">직전 1년</span><small>가중치 3</small></th>
+                <th scope="col"><span class="yr-label" data-offset="2">직전 2년</span><small>가중치 2</small></th>
+                <th scope="col"><span class="yr-label" data-offset="3">직전 3년</span><small>가중치 1</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">각 사업연도 소득금액 <button type="button" class="info" data-tip="income" aria-label="각 사업연도 소득금액 도움말">i</button></th>
+                <td><input id="income1" class="num" inputmode="numeric" placeholder="0" aria-label="직전 1년 각 사업연도 소득금액" /></td>
+                <td><input id="income2" class="num" inputmode="numeric" placeholder="0" aria-label="직전 2년 각 사업연도 소득금액" /></td>
+                <td><input id="income3" class="num" inputmode="numeric" placeholder="0" aria-label="직전 3년 각 사업연도 소득금액" /></td>
+              </tr>
+              <tr>
+                <th scope="row">(+) 가산 항목 합계 <button type="button" class="info" data-tip="addItems" aria-label="가산 항목 도움말">i</button></th>
+                <td><input id="add1" class="num" inputmode="numeric" placeholder="0" aria-label="직전 1년 가산 항목" /></td>
+                <td><input id="add2" class="num" inputmode="numeric" placeholder="0" aria-label="직전 2년 가산 항목" /></td>
+                <td><input id="add3" class="num" inputmode="numeric" placeholder="0" aria-label="직전 3년 가산 항목" /></td>
+              </tr>
+              <tr>
+                <th scope="row">(−) 차감 항목 합계 <button type="button" class="info" data-tip="subItems" aria-label="차감 항목 도움말">i</button></th>
+                <td><input id="sub1" class="num" inputmode="numeric" placeholder="0" aria-label="직전 1년 차감 항목" /></td>
+                <td><input id="sub2" class="num" inputmode="numeric" placeholder="0" aria-label="직전 2년 차감 항목" /></td>
+                <td><input id="sub3" class="num" inputmode="numeric" placeholder="0" aria-label="직전 3년 차감 항목" /></td>
+              </tr>
+              <tr class="calc-row">
+                <th scope="row">= 순손익액 <button type="button" class="info" data-tip="netIncome" aria-label="순손익액 도움말">i</button></th>
+                <td id="net1">—</td><td id="net2">—</td><td id="net3">—</td>
+              </tr>
+              <tr>
+                <th scope="row">사업연도말 발행주식총수 <button type="button" class="info" data-tip="yearShares" aria-label="사업연도말 발행주식총수 도움말">i</button></th>
+                <td><input id="shares1" class="num" inputmode="numeric" placeholder="기준일 주식수" aria-label="직전 1년 사업연도말 발행주식총수" /></td>
+                <td><input id="shares2" class="num" inputmode="numeric" placeholder="기준일 주식수" aria-label="직전 2년 사업연도말 발행주식총수" /></td>
+                <td><input id="shares3" class="num" inputmode="numeric" placeholder="기준일 주식수" aria-label="직전 3년 사업연도말 발행주식총수" /></td>
+              </tr>
+              <tr class="calc-row">
+                <th scope="row">= 1주당 순손익액</th>
+                <td id="eps1">—</td><td id="eps2">—</td><td id="eps3">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="capRate">순손익가치환원율 <button type="button" class="info" data-tip="capRate" aria-label="순손익가치환원율 도움말">i</button></label>
+            <div class="input-wrap"><input id="capRate" class="num pct" inputmode="decimal" placeholder="10" /><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label class="check inline"><input type="checkbox" id="useEstimated" /> 1주당 추정이익 사용 <button type="button" class="info" data-tip="useEstimated" aria-label="추정이익 도움말">i</button></label>
+            <div class="input-wrap"><input id="estimatedEps" class="num" inputmode="numeric" placeholder="1주당 추정이익" disabled /><span class="unit">원</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Net asset value -->
+      <section class="card">
+        <h2><span class="step-no">4</span>순자산가치 <small>(평가기준일 현재)</small></h2>
+        <div class="grid">
+          <div class="field">
+            <label for="bookAssets">재무상태표 자산총계 <button type="button" class="info" data-tip="bookAssets" aria-label="자산총계 도움말">i</button></label>
+            <div class="input-wrap"><input id="bookAssets" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label for="assetAdj">(±) 자산 평가 조정액 <button type="button" class="info" data-tip="assetAdj" aria-label="자산 평가 조정액 도움말">i</button></label>
+            <div class="input-wrap"><input id="assetAdj" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label for="bookLiab">재무상태표 부채총계 <button type="button" class="info" data-tip="bookLiab" aria-label="부채총계 도움말">i</button></label>
+            <div class="input-wrap"><input id="bookLiab" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+          <div class="field">
+            <label for="liabAdj">(±) 부채 평가 조정액 <button type="button" class="info" data-tip="liabAdj" aria-label="부채 평가 조정액 도움말">i</button></label>
+            <div class="input-wrap"><input id="liabAdj" class="num" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <h3>영업권 평가액</h3>
+          <div class="grid">
+            <div class="field">
+              <label class="check inline"><input type="checkbox" id="includeGoodwill" checked /> 영업권 평가액을 자산에 더함 <button type="button" class="info" data-tip="includeGoodwill" aria-label="영업권 가산 도움말">i</button></label>
+              <p class="mini" id="goodwillNote"></p>
+            </div>
+            <div class="field">
+              <label for="equity">자기자본 (선택) <button type="button" class="info" data-tip="equity" aria-label="자기자본 도움말">i</button></label>
+              <div class="input-wrap"><input id="equity" class="num" inputmode="numeric" placeholder="비워 두면 영업권 가산 전 순자산" /><span class="unit">원</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Premium -->
+      <section class="card">
+        <h2><span class="step-no">5</span>최대주주 할증</h2>
+        <div class="grid">
+          <div class="field">
+            <label class="check inline"><input type="checkbox" id="isMajor" /> 최대주주등이 보유한 주식임 <button type="button" class="info" data-tip="isMajor" aria-label="최대주주 도움말">i</button></label>
+          </div>
+          <div class="field">
+            <label for="companySize">기업 규모 <button type="button" class="info" data-tip="companySize" aria-label="기업 규모 도움말">i</button></label>
+            <select id="companySize">
+              <option value="sme">중소기업 (할증 제외)</option>
+              <option value="mid">중견기업 — 직전 3년 평균 매출 5천억 원 미만 (할증 제외)</option>
+              <option value="large">그 밖의 기업 (할증 20%)</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label class="check inline"><input type="checkbox" id="premiumExempt" /> 그 밖의 할증 제외 사유 있음 (계속 결손 등) <button type="button" class="info" data-tip="premiumExempt" aria-label="할증 제외 사유 도움말">i</button></label>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <!-- Result panel -->
+    <aside class="result" aria-live="polite">
+      <div class="result-card">
+        <div class="result-head">
+          <span id="resCompany">평가 결과</span>
+          <span class="badge" id="resType">—</span>
+        </div>
+        <div class="big">
+          <div class="big-label">1주당 최종 평가액</div>
+          <div class="big-value" id="resFinal">—</div>
+        </div>
+        <div class="big sub">
+          <div class="big-label">평가대상 주식 총 평가액</div>
+          <div class="big-value" id="resTotal">—</div>
+          <div class="big-words" id="resTotalWords"></div>
+        </div>
+        <dl class="kv" id="resRows"></dl>
+        <ul class="warnings" id="resWarnings"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <section class="card steps-card">
+    <h2>계산 과정 상세</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section class="card method-card">
+    <h2>평가 방법 요약</h2>
+    <details open>
+      <summary>공식 한눈에 보기</summary>
+      <ul class="formula">
+        <li><b>1주당 가액(일반법인)</b> = (1주당 순손익가치 × 3 + 1주당 순자산가치 × 2) ÷ 5</li>
+        <li><b>1주당 가액(부동산과다보유법인, 부동산 등 비율 50% 이상)</b> = (순손익가치 × 2 + 순자산가치 × 3) ÷ 5</li>
+        <li><b>하한</b>: 가중평균액이 1주당 순자산가치 × 80%보다 낮으면 순자산가치 × 80%</li>
+        <li><b>1주당 순손익가치</b> = 1주당 최근 3년 순손익액 가중평균액(3:2:1) ÷ 순손익가치환원율(10%)</li>
+        <li><b>1주당 순자산가치</b> = (상증법상 자산 평가액 + 영업권 − 부채) ÷ 발행주식총수</li>
+        <li><b>영업권</b> = [최근 3년 순손익액 가중평균액 × 50% − 자기자본 × 10%] × 3.7908 (5년, 10% 연금현가계수)</li>
+        <li><b>최대주주 할증</b>: 최대주주등 보유 주식은 20% 가산 (중소기업, 매출 5천억 원 미만 중견기업, 계속 결손 법인 등 제외)</li>
+        <li><b>시가 우선</b>: 평가기간 안에 매매사례가액 등 시가가 있으면 시가를 먼저 적용 (상증법 제60조)</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer class="footer">
+    <p>
+      <b>주의</b> — 이 계산기는 이해를 돕기 위한 참고용 도구이며 세무 자문이 아닙니다.
+      2025년 시행 법령을 기준으로 작성했으므로, 평가기준일 현재 시행 중인 법령과 국세청 해석을 반드시 확인하세요.
+      실제 신고 시에는 국세청 「비상장주식 평가 조서」 서식과 세무 전문가의 검토를 거치시기 바랍니다.
+    </p>
+    <p class="links">
+      법령 원문: <a href="https://www.law.go.kr/법령/상속세및증여세법" target="_blank" rel="noopener">상속세 및 증여세법</a> ·
+      <a href="https://www.law.go.kr/법령/상속세및증여세법시행령" target="_blank" rel="noopener">시행령</a> ·
+      <a href="https://www.law.go.kr/법령/상속세및증여세법시행규칙" target="_blank" rel="noopener">시행규칙</a> ·
+      <a href="https://taxlaw.nts.go.kr" target="_blank" rel="noopener">국세법령정보시스템</a>
+    </p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
