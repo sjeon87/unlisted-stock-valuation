@@ -3,6 +3,8 @@
 「상속세 및 증여세법」 보충적 평가방법으로 비상장주식의 1주당 가치와 총 평가액을 계산하는 정적 웹페이지입니다.
 서버, 빌드, 외부 라이브러리가 필요 없습니다.
 
+**바로 사용:** https://unlisted-stock-valuation.sethjeon.workers.dev
+
 ## 사용법
 
 1. `index.html`을 브라우저로 엽니다. (또는 폴더 전체를 GitHub Pages, Netlify 등 정적 호스팅에 올립니다.)
@@ -32,6 +34,15 @@
 - `app.js` — 계산 로직, 툴팁 내용(`TIPS`), 저장 기능
 
 툴팁 문구나 법령 링크를 고치려면 `app.js`의 `TIPS`와 `SRC` 객체를 수정합니다.
+
+## 배포 (Cloudflare Workers)
+
+정적 에셋 전용 Worker로 배포합니다. 설정은 `wrangler.jsonc`, 업로드 제외 목록은 `.assetsignore`에 있습니다.
+
+```sh
+npx wrangler login   # 처음 한 번
+npx wrangler deploy
+```
 
 ## 주의
 
